@@ -1,0 +1,374 @@
+/* CONFIGURAÇÕES GERAIS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #F8F1E9;
+    font-family: "Poppins", sans-serif;
+    color: #641F32;
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 30px 15px;
+}
+
+/* CONTAINER PRINCIPAL */
+
+.container {
+    width: 100%;
+    max-width: 620px;
+
+    background-color: #FFFCF8;
+
+    padding: 45px;
+    border-radius: 20px;
+
+    box-shadow: 0 8px 30px rgba(100, 31, 50, 0.08);
+}
+
+/* CABEÇALHO */
+
+.cabecalho {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.marca {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #A94458;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+
+h1 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 42px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.subtitulo {
+    font-size: 13px;
+    color: #987B7E;
+    font-weight: 300;
+}
+
+/* FORMULÁRIO */
+
+#form-tarefa {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+#campo-tarefa {
+    flex: 1;
+    min-width: 0;
+
+    padding: 14px;
+
+    border: 1px solid #E8C9C5;
+    border-radius: 8px;
+
+    background-color: #FFFFFF;
+
+    outline: none;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+
+    color: #641F32;
+
+    transition: 0.3s;
+}
+
+#campo-tarefa:focus {
+    border-color: #A94458;
+    box-shadow: 0 0 0 3px rgba(169, 68, 88, 0.08);
+}
+
+#campo-tarefa::placeholder {
+    color: #B9A2A3;
+}
+
+#botao-adicionar {
+    padding: 14px 18px;
+
+    background-color: #641F32;
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 8px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#botao-adicionar:hover {
+    background-color: #A94458;
+    transform: translateY(-2px);
+}
+
+/* RESUMO E PROGRESSO */
+
+.resumo {
+    margin-bottom: 28px;
+}
+
+.resumo-textos {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 10px;
+
+    font-size: 11px;
+    color: #987B7E;
+}
+
+.barra-progresso {
+    width: 100%;
+    height: 6px;
+
+    background-color: #F1E2DF;
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+#progresso {
+    width: 0%;
+    height: 100%;
+
+    background-color: #A94458;
+    border-radius: 10px;
+
+    transition: width 0.3s ease;
+}
+
+/* FILTROS */
+
+.filtros {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+
+    margin-bottom: 25px;
+}
+
+.filtro {
+    background: transparent;
+    border: none;
+
+    color: #987B7E;
+
+    cursor: pointer;
+
+    padding: 8px 3px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+
+    transition: 0.3s;
+}
+
+.filtro:hover {
+    color: #641F32;
+}
+
+.filtro.ativo {
+    color: #641F32;
+    border-bottom: 2px solid #641F32;
+    font-weight: 600;
+}
+
+/* LISTA DE TAREFAS */
+
+#lista-tarefas {
+    list-style: none;
+}
+
+.tarefa-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 13px;
+    margin-bottom: 12px;
+
+    background-color: #F8F1E9;
+
+    border: 1px solid #E8C9C5;
+    border-radius: 10px;
+
+    animation: aparecer 0.25s ease;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tarefa-item span {
+    flex: 1;
+    min-width: 0;
+
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* TAREFA CONCLUÍDA */
+
+.tarefa-item.concluida span {
+    text-decoration: line-through;
+    color: #987B7E;
+    opacity: 0.7;
+}
+
+/* BOTÕES DAS TAREFAS */
+
+.tarefa-item button {
+    padding: 7px 9px;
+
+    border-radius: 6px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 10px;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao-editar {
+    border: 1px solid #A94458;
+    background-color: transparent;
+    color: #641F32;
+}
+
+.botao-editar:hover {
+    background-color: #E8C9C5;
+}
+
+.botao-concluir {
+    border: none;
+    background-color: #E8C9C5;
+    color: #641F32;
+}
+
+.botao-concluir:hover {
+    background-color: #DDB5B2;
+}
+
+.botao-excluir {
+    border: none;
+    background-color: #641F32;
+    color: #FFFFFF;
+}
+
+.botao-excluir:hover {
+    background-color: #A94458;
+}
+
+/* MENSAGEM DE LISTA VAZIA */
+
+#mensagem-vazia {
+    text-align: center;
+
+    color: #987B7E;
+    font-size: 12px;
+
+    padding: 20px 0;
+}
+
+/* RODAPÉ */
+
+.rodape {
+    text-align: center;
+
+    margin-top: 35px;
+
+    color: #A94458;
+    font-size: 11px;
+}
+
+.rodape span {
+    color: #A94458;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 520px) {
+
+    .container {
+        padding: 30px 20px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    #form-tarefa {
+        flex-direction: column;
+    }
+
+    #botao-adicionar {
+        width: 100%;
+    }
+
+    .filtros {
+        gap: 12px;
+    }
+
+    .filtro {
+        font-size: 11px;
+    }
+
+    .tarefa-item {
+        flex-wrap: wrap;
+    }
+
+    .tarefa-item span {
+        flex-basis: 100%;
+        margin-bottom: 5px;
+    }
+}
+
+/* CAMPO DE EDIÇÃO NA LISTA */
+
+.campo-edicao {
+    flex: 1;
+    min-width: 0;
+
+    padding: 8px 10px;
+
+    border: 1px solid #A94458;
+    border-radius: 6px;
+
+    background-color: #FFFCF8;
+
+    color: #641F32;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+
+    outline: none;
+
+    box-shadow: 0 0 0 3px rgba(169, 68, 88, 0.08);
+}
