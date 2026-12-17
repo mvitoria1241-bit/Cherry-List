@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cherry To-Do List</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <p class="marca">🍒 CHERRY LIST</p>
+
+            <h1>Minha lista de tarefas</h1>
+
+            <p class="subtitulo">
+                Pequenos passos também fazem grandes dias.
+            </p>
+        </header>
+
+        <section class="area-tarefas">
+
+            <form id="form-tarefa">
+                <input
+                    type="text"
+                    id="campo-tarefa"
+                    placeholder="O que você precisa fazer?"
+                    autocomplete="off"
+                    maxlength="120"
+                >
+
+                <button type="submit" id="botao-adicionar">
+                    Adicionar +
+                </button>
+            </form>
+
+            <section class="resumo">
+                <div class="resumo-textos">
+                    <span id="contador-tarefas">0 tarefas</span>
+                    <span id="contador-concluidas">0 concluídas</span>
+                </div>
+
+                <div class="barra-progresso">
+                    <div id="progresso"></div>
+                </div>
+            </section>
+
+            <div class="filtros">
+                <button class="filtro ativo" data-filtro="todas">
+                    Todas
+                </button>
+
+                <button class="filtro" data-filtro="pendentes">
+                    Pendentes
+                </button>
+
+                <button class="filtro" data-filtro="concluidas">
+                    Concluídas
+                </button>
+            </div>
+
+            <ul id="lista-tarefas"></ul>
+
+            <p id="mensagem-vazia">
+                Sua lista está vazia. Que tal adicionar uma tarefa? 🍒
+            </p>
+
+        </section>
+
+        <footer class="rodape">
+            Organize, respire, continue. <span>♥</span>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
+
+
+// ========================================
+// 1. ELEMENTOS DO HTML
+// ========================================
+
+const formulario = document.getElementById("form-tarefa");
+const campoTarefa = document.getElementById("campo-tarefa");
+const listaTarefas = document.getElementById("lista-tarefas");
+const mensagemVazia = document.getElementById("mensagem-vazia");
+
+const contadorTarefas = document.getElementById("contador-tarefas");
+const contadorConcluidas = document.getElementById("contador-concluidas");
+const barraProgresso = document.getElementById("progresso");
+
+const botoesFiltro = document.querySelectorAll(".filtro");
+
+
+// ========================================
+// 2. DADOS E FILTROS
+// ========================================
+
+let tarefas = JSON.parse(localStorage.getItem("cherryTarefas")) || [];
+
+let filtroAtual = "todas";
+
+
+// ========================================
+// 3. SALVAR TAREFAS
+// ========================================
+
+function salvarTarefas() {
+    localStorage.setItem("cherryTarefas", JSON.stringify(tarefas));
+}
+
+
+// ========================================
+// 4. ATUALIZAR RESUMO
+// ========================================
+
+function atualizarResumo() {
+
+    const total = tarefas.length;
+
+    const concluidas = tarefas.filter(function(tarefa) {
+        return tarefa.concluida;
+    }).length;
+
+    contadorTarefas.textContent =
+        total === 1 ? "1 tarefa" : `${total} tarefas`;
+
+    contadorConcluidas.textContent =
+        `${concluidas} concluídas`;
+
+    const porcentagem = total === 0
+        ? 0
+        : (concluidas / total) * 100;
+
+    barraProgresso.style.width = `${porcentagem}%`;
+}
+
+
+// ========================================
+// 5. CRIAR CAMPO DE EDIÇÃO
+// ========================================
+
+function editarTarefa(tarefa, item, texto) {
+
+    const campoEdicao = document.createElement("input");
+
+    campoEdicao.type = "text";
+    campoEdicao.value = tarefa.texto;
+    campoEdicao.maxLength = 120;
+    campoEdicao.classList.add("campo-edicao");
+
+    // Substituir o texto pelo campo de edição
+
+    item.replaceChild(campoEdicao, texto);
+
+    campoEdicao.focus();
+    campoEdicao.select();
+
+    // Salvar a edição
+
+    function salvarEdicao() {
+
+        const novoTexto = campoEdicao.value.trim();
+
+        if (novoTexto === "") {
+            campoEdicao.focus();
+            return;
+        }
+
+        tarefa.texto = novoTexto;
+
+        salvarTarefas();
+        renderizarTarefas();
+    }
+
+    // Salvar ao pressionar Enter
+
+    campoEdicao.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            event.preventDefault();
+            salvarEdicao();
+        }
+
+        // Cancelar ao pressionar Escape
+
+        if (event.key === "Escape") {
+            renderizarTarefas();
+        }
+    });
+
+    // Salvar também ao clicar fora do campo
+
+    campoEdicao.addEventListener("blur", function() {
+        salvarEdicao();
+    });
+}
+
+
+// ========================================
+// 6. MOSTRAR TAREFAS NA TELA
+// ========================================
+
+function renderizarTarefas() {
+
+    listaTarefas.innerHTML = "";
+
+    let tarefasFiltradas = tarefas;
+
+    if (filtroAtual === "pendentes") {
+        tarefasFiltradas = tarefas.filter(function(tarefa) {
+            return !tarefa.concluida;
+        });
+    }
+
+    if (filtroAtual === "concluidas") {
+        tarefasFiltradas = tarefas.filter(function(tarefa) {
+            return tarefa.concluida;
+        });
+    }
+
+    tarefasFiltradas.forEach(function(tarefa) {
+
+        // Criar item da lista
+
+        const item = document.createElement("li");
+        item.classList.add("tarefa-item");
+
+        if (tarefa.concluida) {
+            item.classList.add("concluida");
+        }
+
+        // Criar texto
+
+        const texto = document.createElement("span");
+        texto.textContent = tarefa.texto;
+
+        // Botão editar
+
+        const botaoEditar = document.createElement("button");
+        botaoEditar.textContent = "Editar";
+        botaoEditar.type = "button";
+        botaoEditar.classList.add("botao-editar");
+
+        botaoEditar.addEventListener("click", function() {
+            editarTarefa(tarefa, item, texto);
+        });
+
+        // Botão concluir
+
+        const botaoConcluir = document.createElement("button");
+
+        botaoConcluir.textContent = tarefa.concluida
+            ? "Desfazer"
+            : "Concluir";
+
+        botaoConcluir.type = "button";
+        botaoConcluir.classList.add("botao-concluir");
+
+        botaoConcluir.addEventListener("click", function() {
+
+            tarefa.concluida = !tarefa.concluida;
+
+            salvarTarefas();
+            renderizarTarefas();
+        });
+
+        // Botão excluir
+
+        const botaoExcluir = document.createElement("button");
+
+        botaoExcluir.textContent = "Excluir";
+        botaoExcluir.type = "button";
+        botaoExcluir.classList.add("botao-excluir");
+
+        botaoExcluir.addEventListener("click", function() {
+
+            tarefas = tarefas.filter(function(itemTarefa) {
+                return itemTarefa.id !== tarefa.id;
+            });
+
+            salvarTarefas();
+            renderizarTarefas();
+        });
+
+        // Organizar elementos
+
+        item.appendChild(texto);
+        item.appendChild(botaoEditar);
+        item.appendChild(botaoConcluir);
+        item.appendChild(botaoExcluir);
+
+        listaTarefas.appendChild(item);
+    });
+
+    // Mensagem de lista vazia
+
+    if (tarefasFiltradas.length === 0) {
+
+        mensagemVazia.style.display = "block";
+
+        if (filtroAtual === "pendentes" && tarefas.length > 0) {
+            mensagemVazia.textContent =
+                "Não há tarefas pendentes. Tudo em dia! 🍒";
+        } else if (filtroAtual === "concluidas" && tarefas.length > 0) {
+            mensagemVazia.textContent =
+                "Você ainda não concluiu nenhuma tarefa.";
+        } else {
+            mensagemVazia.textContent =
+                "Sua lista está vazia. Que tal adicionar uma tarefa? 🍒";
+        }
+
+    } else {
+        mensagemVazia.style.display = "none";
+    }
+
+    atualizarResumo();
+}
+
+
+// ========================================
+// 7. ADICIONAR TAREFA
+// ========================================
+
+formulario.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const textoTarefa = campoTarefa.value.trim();
+
+    if (textoTarefa === "") {
+        campoTarefa.focus();
+        return;
+    }
+
+    const novaTarefa = {
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        texto: textoTarefa,
+        concluida: false
+    };
+
+    tarefas.push(novaTarefa);
+
+    salvarTarefas();
+
+    filtroAtual = "todas";
+    atualizarBotoesFiltro();
+
+    renderizarTarefas();
+
+    campoTarefa.value = "";
+    campoTarefa.focus();
+});
+
+
+// ========================================
+// 8. FILTROS
+// ========================================
+
+function atualizarBotoesFiltro() {
+
+    botoesFiltro.forEach(function(botao) {
+
+        botao.classList.remove("ativo");
+
+        if (botao.dataset.filtro === filtroAtual) {
+            botao.classList.add("ativo");
+        }
+    });
+}
+
+
+botoesFiltro.forEach(function(botao) {
+
+    botao.addEventListener("click", function() {
+
+        filtroAtual = botao.dataset.filtro;
+
+        atualizarBotoesFiltro();
+        renderizarTarefas();
+    });
+});
+
+
+// ========================================
+// 9. INICIAR A APLICAÇÃO
+// ========================================
+
+renderizarTarefas();
+
+/* CONFIGURAÇÕES GERAIS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #F8F1E9;
+    font-family: "Poppins", sans-serif;
+    color: #641F32;
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 30px 15px;
+}
+
+/* CONTAINER PRINCIPAL */
+
+.container {
+    width: 100%;
+    max-width: 620px;
+
+    background-color: #FFFCF8;
+
+    padding: 45px;
+    border-radius: 20px;
+
+    box-shadow: 0 8px 30px rgba(100, 31, 50, 0.08);
+}
+
+/* CABEÇALHO */
+
+.cabecalho {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.marca {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #A94458;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+
+h1 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 42px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.subtitulo {
+    font-size: 13px;
+    color: #987B7E;
+    font-weight: 300;
+}
+
+/* FORMULÁRIO */
+
+#form-tarefa {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+#campo-tarefa {
+    flex: 1;
+    min-width: 0;
+
+    padding: 14px;
+
+    border: 1px solid #E8C9C5;
+    border-radius: 8px;
+
+    background-color: #FFFFFF;
+
+    outline: none;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+
+    color: #641F32;
+
+    transition: 0.3s;
+}
+
+#campo-tarefa:focus {
+    border-color: #A94458;
+    box-shadow: 0 0 0 3px rgba(169, 68, 88, 0.08);
+}
+
+#campo-tarefa::placeholder {
+    color: #B9A2A3;
+}
+
+#botao-adicionar {
+    padding: 14px 18px;
+
+    background-color: #641F32;
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 8px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#botao-adicionar:hover {
+    background-color: #A94458;
+    transform: translateY(-2px);
+}
+
+/* RESUMO E PROGRESSO */
+
+.resumo {
+    margin-bottom: 28px;
+}
+
+.resumo-textos {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 10px;
+
+    font-size: 11px;
+    color: #987B7E;
+}
+
+.barra-progresso {
+    width: 100%;
+    height: 6px;
+
+    background-color: #F1E2DF;
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+#progresso {
+    width: 0%;
+    height: 100%;
+
+    background-color: #A94458;
+    border-radius: 10px;
+
+    transition: width 0.3s ease;
+}
+
+/* FILTROS */
+
+.filtros {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+
+    margin-bottom: 25px;
+}
+
+.filtro {
+    background: transparent;
+    border: none;
+
+    color: #987B7E;
+
+    cursor: pointer;
+
+    padding: 8px 3px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+
+    transition: 0.3s;
+}
+
+.filtro:hover {
+    color: #641F32;
+}
+
+.filtro.ativo {
+    color: #641F32;
+    border-bottom: 2px solid #641F32;
+    font-weight: 600;
+}
+
+/* LISTA DE TAREFAS */
+
+#lista-tarefas {
+    list-style: none;
+}
+
+.tarefa-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 13px;
+    margin-bottom: 12px;
+
+    background-color: #F8F1E9;
+
+    border: 1px solid #E8C9C5;
+    border-radius: 10px;
+
+    animation: aparecer 0.25s ease;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tarefa-item span {
+    flex: 1;
+    min-width: 0;
+
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* TAREFA CONCLUÍDA */
+
+.tarefa-item.concluida span {
+    text-decoration: line-through;
+    color: #987B7E;
+    opacity: 0.7;
+}
+
+/* BOTÕES DAS TAREFAS */
+
+.tarefa-item button {
+    padding: 7px 9px;
+
+    border-radius: 6px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 10px;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao-editar {
+    border: 1px solid #A94458;
+    background-color: transparent;
+    color: #641F32;
+}
+
+.botao-editar:hover {
+    background-color: #E8C9C5;
+}
+
+.botao-concluir {
+    border: none;
+    background-color: #E8C9C5;
+    color: #641F32;
+}
+
+.botao-concluir:hover {
+    background-color: #DDB5B2;
+}
+
+.botao-excluir {
+    border: none;
+    background-color: #641F32;
+    color: #FFFFFF;
+}
+
+.botao-excluir:hover {
+    background-color: #A94458;
+}
+
+/* MENSAGEM DE LISTA VAZIA */
+
+#mensagem-vazia {
+    text-align: center;
+
+    color: #987B7E;
+    font-size: 12px;
+
+    padding: 20px 0;
+}
+
+/* RODAPÉ */
+
+.rodape {
+    text-align: center;
+
+    margin-top: 35px;
+
+    color: #A94458;
+    font-size: 11px;
+}
+
+.rodape span {
+    color: #A94458;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 520px) {
+
+    .container {
+        padding: 30px 20px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    #form-tarefa {
+        flex-direction: column;
+    }
+
+    #botao-adicionar {
+        width: 100%;
+    }
+
+    .filtros {
+        gap: 12px;
+    }
+
+    .filtro {
+        font-size: 11px;
+    }
+
+    .tarefa-item {
+        flex-wrap: wrap;
+    }
+
+    .tarefa-item span {
+        flex-basis: 100%;
+        margin-bottom: 5px;
+    }
+}
+
+/* CAMPO DE EDIÇÃO NA LISTA */
+
+.campo-edicao {
+    flex: 1;
+    min-width: 0;
+
+    padding: 8px 10px;
+
+    border: 1px solid #A94458;
+    border-radius: 6px;
+
+    background-color: #FFFCF8;
+
+    color: #641F32;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+
+    outline: none;
+
+    box-shadow: 0 0 0 3px rgba(169, 68, 88, 0.08);
+}
