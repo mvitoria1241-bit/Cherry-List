@@ -1,5 +1,3 @@
-[script.js](https://github.com/user-attachments/files/36520057/script.js)
-
 // ========================================
 // 1. ELEMENTOS DO HTML
 // ========================================
